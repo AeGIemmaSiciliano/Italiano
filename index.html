@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Verbale Pro - Esercitazione Moderna</title>
+    <style>
+        /* --- RESET E STILI BASE --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #eef2f5; /* Grigio chiarissimo moderno */
+            color: #3e4b5b;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* --- CONTAINER PRINCIPALE (CARD) --- */
+        .app-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px; /* Bordi molto arrotondati */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Ombra morbida */
+            position: relative;
+        }
+
+        /* --- TITOLO CON IMMAGINE --- */
+        .header-title-container {
+            display: flex;
+            align-items: center; /* Allinea verticalmente icona e testo */
+            justify-content: center; /* Centra orizzontalmente il gruppo */
+            margin-bottom: 30px;
+            gap: 15px; /* Spazio tra icona e testo */
+        }
+
+        .header-icon {
+            width: 40px; /* Dimensioni dell'icona */
+            height: 40px;
+            /* Se hai una tua immagine, sostituisci l'URL qui sotto */
+            background-image: url("/Users/antonioiemma/Library/Mobile Documents/com~apple~CloudDocs/A.S. 2025:26/verbi/colonna.png");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        /* --- SEZIONE UTENTE E PUNTEGGIO sticky --- */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fabb;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #e1e8ed;
+            position: sticky; /* Rimane in alto se la pagina è lunga */
+            top: 10px;
+            z-index: 100;
+        }
+
+        .user-inputs { display: flex; gap: 10px; flex-wrap: wrap; }
+        .user-inputs input {
+            padding: 10px 15px;
+            border: 1px solid #d1d9e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            width: 200px;
+        }
+
+        .score-box {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background-color: #3498db; /* Blu moderno */
+            padding: 10px 20px;
+            border-radius: 50px; /* Pillole shape */
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+        #score { font-size: 1.3rem; margin-left: 5px; }
+
+        /* --- AREA DEL VERBO --- */
+        .verb-display {
+            text-align: center;
+            margin: 40px 0;
+            padding: 20px;
+            background-color: #fdfcfb;
+            border-radius: 12px;
+            border-left: 5px solid #e67e22; /* Accento colorato */
+        }
+        .verb-label { font-size: 0.9rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; }
+        .current-verb {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #e67e22; /* Arancione acceso */
+            margin-top: 5px;
+            word-wrap: break-word;
+        }
+
+        /* --- GRIGLIA INPUT ANALISI --- */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Responsive automatico */
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #546e7a;
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+
+        /* Stile comune per input testo e select */
+        .form-control {
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+        }
+
+        select.form-control {
+            appearance: none; /* Rimuove lo stile di default della freccia */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 15px;
+            padding-right: 40px;
+        }
+
+        /* --- BOTTONI --- */
+        .btn-container { text-align: center; margin-top: 40px; }
+        .btn-check {
+            background-color: #27ae60; /* Verde successo */
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        .btn-check:hover {
+            background-color: #2ecc71;
+            transform: translateY(-2px); /* Effetto sollevamento */
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+        .btn-check:active { transform: translateY(1px); }
+
+        /* --- FEEDBACK --- */
+        .feedback {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            display: none; /* Nascosto di default */
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .app-container { padding: 20px; margin: 20px auto; }
+            h1 { font-size: 1.8rem; }
+            .header-bar { flex-direction: column; gap: 15px; text-align: center; }
+            .user-inputs { justify-content: center; }
+            .current-verb { font-size: 2.2rem; }
+            .header-title-container { flex-direction: column; gap: 5px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-title-container">
+        <div class="header-icon"></div> <h1>Analisi Grammaticale: I Verbi</h1>
+    </div>
+
+    <div class="header-bar">
+        <div class="user-inputs">
+            <input type="text" id="nome" placeholder="Il tuo Nome">
+            <input type="text" id="cognome" placeholder="Il tuo Cognome">
+        </div>
+        <div class="score-box">
+            Punteggio: <span id="score">0</span>
+        </div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="verb-display">
+            <div class="verb-label">Analizza questa forma:</div>
+            <div class="current-verb" id="current-verb">Caricamento...</div>
+        </div>
+
+        <div class="analysis-grid">
+            <div class="input-group">
+                <label>Voce del verbo (Infinito):</label>
+                <input type="text" id="voce" class="form-control" placeholder="es: Amare">
+            </div>
+
+            <div class="input-group">
+                <label>Coniugazione:</label>
+                <select id="coniugazione" class="form-control">
+                    <option value="" disabled selected>-- Scegli --</option>
+                    <option value="1">1ª (Are)</option>
+                    <option value="2">2ª (Ere)</option>
+                    <option value="3">3ª (Ire)</option>
+                    <option value="propria">Propria (Essere/Avere)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Modo:</label>
+                <select id="modo" class="form-control">
+                    <option value="" disabled selected>-- Scegli --</option>
+                    <option value="indicativo">Indicativo</option>
+                    <option value="congiuntivo">Congiuntivo</option>
+                    <option value="condizionale">Condizionale</option>
+                    <option value="imperativo">Imperativo</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Tempo:</label>
+                <select id="tempo" class="form-control">
+                    <option value="" disabled selected>-- Scegli --</option>
+                    <option value="presente">Presente</option>
+                    <option value="imperfetto">Imperfetto</option>
+                    <option value="passato prossimo">Passato Prossimo</option>
+                    <option value="passato remoto">Passato Remoto</option>
+                    <option value="futuro semplice">Futuro Semplice</option>
+                    <option value="trapassato prossimo">Trapassato Prossimo</option>
+                </select>
+            </div>
+
+            <div class="input-group" style="grid-column: 1 / -1;"> <label>Persona:</label>
+                <select id="persona" class="form-control">
+                    <option value="" disabled selected>-- Scegli --</option>
+                    <option value="1s">1ª Persona Singolare (Io)</option>
+                    <option value="2s">2ª Persona Singolare (Tu)</option>
+                    <option value="3s">3ª Persona Singolare (Egli/Ella)</option>
+                    <option value="1p">1ª Persona Plurale (Noi)</option>
+                    <option value="2p">2ª Persona Plurale (Voi)</option>
+                    <option value="3p">3ª Persona Plurale (Essi)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn btn-check" onclick="checkAnswer()">Verifica Risposta</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE VERBI (Invariato nella logica, aggiunto qualche verbo) ---
+    const verbiDB = [
+        { parola: "Mangiavano", voce: "mangiare", conj: "1", modo: "indicativo", tempo: "imperfetto", persona: "3p" },
+        { parola: "Avete creduto", voce: "credere", conj: "2", modo: "indicativo", tempo: "passato prossimo", persona: "2p" },
+        { parola: "Siamo", voce: "essere", conj: "propria", modo: "indicativo", tempo: "presente", persona: "1p" },
+        { parola: "Dormirete", voce: "dormire", conj: "3", modo: "indicativo", tempo: "futuro semplice", persona: "2p" },
+        { parola: "Ebbi", voce: "avere", conj: "propria", modo: "indicativo", tempo: "passato remoto", persona: "1s" },
+        { parola: "Sentisse", voce: "sentire", conj: "3", modo: "congiuntivo", tempo: "imperfetto", persona: "3s" },
+        { parola: "Avremmo amato", voce: "amare", conj: "1", modo: "condizionale", tempo: "passato", persona: "1p" },
+        { parola: "Leggevamo", voce: "leggere", conj: "2", modo: "indicativo", tempo: "imperfetto", persona: "1p" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    // Carica il verbo attuale
+    function loadVerb() {
+        if (currentIdx < verbiDB.length) {
+            document.getElementById('current-verb').innerText = verbiDB[currentIdx].parola;
+            resetFields();
+        } else {
+            // Fine del quiz
+            showFinalResults();
+        }
+    }
+
+    // Pulisce i campi input
+    function resetFields() {
+        const fields = ['voce', 'coniugazione', 'modo', 'tempo', 'persona'];
+        fields.forEach(id => document.getElementById(id).value = "");
+        document.getElementById('feedback').style.display = "none";
+        document.getElementById('feedback').className = "feedback"; // Reset classi colorate
+    }
+
+    // Mostra i risultati finali modernizzati
+    function showFinalResults() {
+        const nome = document.getElementById('nome').value.trim() || "Studente";
+        const quizArea = document.getElementById('quiz-area');
+        const percentuale = Math.round((score / verbiDB.length) * 100);
+        
+        let messaggioColor = percentuale >= 70 ? "#27ae60" : "#e67e22";
+
+        quizArea.innerHTML = `
+            <div style="text-align:center; padding: 40px 0; animation: slideIn 0.8s ease;">
+                <div style="font-size: 5rem; margin-bottom: 20px;">🏆</div>
+                <h2 style="color: #2c3e50; font-size: 2rem;">Ottimo lavoro, ${nome}!</h2>
+                <p style="font-size: 1.3rem; margin: 20px 0;">Hai completato l'esercitazione.</p>
+                <div style="font-size: 3rem; font-weight: 800; color: ${messaggioColor}; background: #fdfcfb; display:inline-block; padding: 10px 30px; border-radius: 15px; border: 1px solid #e1e8ed;">
+                    ${score} / ${verbiDB.length}
+                    <span style="font-size: 1.2rem; display:block; font-weight:400; color: #7f8c8d;">(${percentuale}%)</span>
+                </div>
+                <button class="btn btn-check" style="margin-top: 40px; background-color: #3498db;" onclick="location.reload()">Ricomincia</button>
+            </div>
+        `;
+    }
+
+    // Mappe per la visualizzazione leggibile nel feedback
+    const conjMap = { "1": "1ª", "2": "2ª", "3": "3ª", "propria": "Propria" };
+    const personaMap = { "1s": "1ª Sing.", "2s": "2ª Sing.", "3s": "3ª Sing.", "1p": "1ª Plur.", "2p": "2ª Plur.", "3p": "3ª Plur." };
+
+    // Controllo Risposta
+    function checkAnswer() {
+        const v = verbiDB[currentIdx];
+        
+        // Raccolta dati utente
+        const u = {
+            voce: document.getElementById('voce').value.toLowerCase().trim(),
+            conj: document.getElementById('coniugazione').value,
+            modo: document.getElementById('modo').value,
+            tempo: document.getElementById('tempo').value,
+            persona: document.getElementById('persona').value
+        };
+
+        const feedbackDiv = document.getElementById('feedback');
+        feedbackDiv.style.display = "block";
+
+        // Verifica logica
+        if (u.voce === v.voce && u.conj === v.conj && u.modo === v.modo && u.tempo === v.tempo && u.persona === v.persona) {
+            // RISPOSTA CORRETTA
+            score++;
+            document.getElementById('score').innerText = score;
+            
+            feedbackDiv.className = "feedback"; // Reset
+            feedbackDiv.style.backgroundColor = "#d4edda"; // Verde chiaro moderno
+            feedbackDiv.style.color = "#155724";
+            feedbackDiv.style.border = "1px solid #c3e6cb";
+            feedbackDiv.innerHTML = "<strong>Fantastico!</strong> Risposta esatta. Passiamo al prossimo...";
+            
+            // Pausa prima del prossimo verbo
+            setTimeout(() => {
+                currentIdx++;
+                loadVerb();
+            }, 1800);
+
+        } else {
+            // RISPOSTA ERRATA
+            feedbackDiv.className = "feedback"; // Reset
+            feedbackDiv.style.backgroundColor = "#f8d7da"; // Rosso chiaro moderno
+            feedbackDiv.style.color = "#721c24";
+            feedbackDiv.style.border = "1px solid #f5c6cb";
+            
+            // Costruiamo la correzione leggibile
+            const corrVoce = v.voce.charAt(0).toUpperCase() + v.voce.slice(1); // Capitalize
+            const corrConj = conjMap[v.conj];
+            const corrPers = personaMap[v.persona];
+            const corrModo = v.modo.charAt(0).toUpperCase() + v.modo.slice(1);
+            const corrTempo = v.tempo.charAt(0).toUpperCase() + v.tempo.slice(1);
+
+            feedbackDiv.innerHTML = `
+                <strong>Correzione:</strong><br>
+                Voce: ${corrVoce} | Coniugaz.: ${corrConj} | Modo: ${corrModo} | Tempo: ${corrTempo} | Persona: ${corrPers}
+            `;
+            
+            // Pausa più lunga per leggere la correzione
+            setTimeout(() => {
+                currentIdx++;
+                loadVerb();
+            }, 4500);
+        }
+    }
+
+    // Inizio esercitazione
+    loadVerb();
+</script>
+
+</body>
+</html>
